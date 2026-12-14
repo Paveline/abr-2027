@@ -1,0 +1,353 @@
+@font-face{font-family:"Medeo Sans";src:url(../fonts/medeo-sans-cyrillic.woff2) format("woff2");font-weight:400 600;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:"Medeo Sans";src:url(../fonts/medeo-sans-latin.woff2) format("woff2");font-weight:400 600;unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2122,U+2191,U+2193,U+2212;font-display:swap}
+@font-face{font-family:"ABR Display";src:url(../fonts/abr-display-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:"ABR Display";src:url(../fonts/abr-display-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2122,U+2191,U+2193,U+2212;font-display:swap}
+
+/* Токены. Цвета и шрифты — из фирменного стиля АБР 2027 (Figma «ABR»). Салатового на странице нет */
+:root{
+  --black:#121212;--paper:#f2f2f2;--white:#fff;
+  --blue:#167af5;--deep:#0060f4;--sky:#1d8dfb;--green:#184f02;
+  --tone:#0060f4;--tone2:#167af5;--on:#fff;   /* блок «Время перемен»: фон, узор, текст */
+  --grey:#5c5d61;--line:#cfd0d4;--error:#b3200a;
+  --ui:"Medeo Sans",system-ui,sans-serif;                        /* текст, подписи, интерфейс, данные */
+  --serif:"ABR Display","Roboto Serif",Georgia,serif;            /* только заголовки и номера; место для Kristolit */
+  --u:calc(100vw/24);              /* модуль сетки: 24 квадрата по ширине */
+  --bar:clamp(54px,var(--u),76px);
+  --pad:calc(var(--u)*.5);
+  --top:min(calc(var(--u)*2.4),14svh); /* от границы блока до заголовка, одинаково у всех */
+  --bot:calc(var(--u)*4);           /* от последнего элемента до границы блока */
+  --row:1.42;                       /* высота плашки в кеглях */
+  --plate:min(7.4vw,11.5vh);       /* кегль заголовков на плашках */
+  --say:clamp(1.25rem,1.85vw,2.1rem); /* кегль текста в блоках */
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--bar);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--black);font:400 1.0625rem/1.5 var(--ui);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4,p,ol,ul,figure,blockquote{margin:0;padding:0}
+ol,ul{list-style:none}
+img,svg,canvas{display:block}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;border-radius:0}
+:focus-visible{outline:3px solid #fff;outline-offset:0;box-shadow:0 0 0 6px var(--black)}
+::selection{background:var(--deep);color:#fff}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.px{width:1em;height:1em;fill:currentColor;shape-rendering:crispEdges;flex:none}
+.skip{position:fixed;left:8px;top:-80px;z-index:100;background:var(--black);color:#fff;padding:12px 18px}
+.skip:focus{top:8px}
+.link{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+.link:hover{text-decoration-thickness:3px}
+/* Подпись ссылки: при наведении строка уходит вверх, снизу поднимается такая же. Подчёркивание стоит на месте */
+.roll{display:inline-block;position:relative;white-space:nowrap;line-height:1.3;clip-path:inset(0 -2px)}
+.roll>span,.roll::after{display:block;transition:transform .32s cubic-bezier(.4,0,.1,1)}
+.roll::after{content:attr(data-t);content:attr(data-t)/"";position:absolute;inset:0;transform:translateY(100%)}
+.link:has(>.roll){text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(50% + .72em)/100% 1px no-repeat}
+@media(hover:hover){:hover>.roll>span{transform:translateY(-100%)}:hover>.roll::after{transform:none}}
+:focus-visible>.roll>span{transform:translateY(-100%)}:focus-visible>.roll::after{transform:none}
+
+/* Кнопка: подпись + квадрат со стрелкой, при наведении заливается пикселями */
+.btn{--bg:var(--black);--fg:#fff;--hbg:var(--deep);--hfg:#fff;--box:var(--blue);--boxfg:#fff;
+  position:relative;display:inline-flex;align-items:stretch;min-height:56px;background:var(--bg);color:var(--fg);font:500 1.0625rem/1.2 var(--ui);text-decoration:none;text-align:left;isolation:isolate;transition:color .12s .1s}
+.btn>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
+.btn__t{display:flex;align-items:center;padding:10px 22px;flex:1}
+.btn__a{flex:none;display:grid;place-items:center;width:44px;margin:6px 6px 6px 0;background:var(--box);color:var(--boxfg);font-size:14px;overflow:hidden}
+.btn__a .px{transition:transform .28s steps(5)}
+.btn:hover{color:var(--hfg)}
+.btn:hover .btn__a .px{transform:translate(0,0);animation:nudge .36s steps(6)}
+@keyframes nudge{0%{transform:none}49%{transform:translate(26px,-26px)}50%{transform:translate(-26px,26px)}100%{transform:none}}
+/* Плюс и крестик никуда не улетают: лучи на месте сворачиваются в центр и разворачиваются по клетке (1/7 иконки) */
+.btn--still:hover .btn__a .px{animation:fold .46s step-end}
+@keyframes fold{0%{clip-path:inset(0)}14%{clip-path:inset(14.3%)}28%{clip-path:inset(28.6%)}42%{clip-path:inset(42.9%)}62%{clip-path:inset(28.6%)}78%{clip-path:inset(14.3%)}92%,100%{clip-path:inset(0)}}
+.btn--light{--bg:#fff;--fg:var(--black)}
+.btn[aria-busy=true]{pointer-events:none}
+
+/* Шапка — чёрная строка с обложки: логотип, разделы через волосные линии, знак на синем квадрате */
+.bar{position:sticky;top:0;z-index:50;height:var(--bar);display:flex;background:var(--black);color:#fff}
+.bar__logo img{height:var(--bar);width:auto}
+.bar__nav{display:flex;margin-left:auto}
+.bar__nav a{position:relative;border-left:1px solid #3a3b3f;display:flex;align-items:center;padding:0 clamp(14px,1.5vw,26px);text-decoration:none;font-size:1rem;font-weight:500}
+/* Раздел на странице: полоска снизу. MAX ведёт на другой сайт, поэтому заливается целиком */
+.bar__nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:#fff;transform:scaleY(0);transform-origin:bottom;transition:transform .18s ease-out}
+.bar__nav a:is(:hover,:focus-visible,[aria-current])::after{transform:none}
+.bar__tg{isolation:isolate;transition:color .18s ease-out}
+.bar__tg::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;transform:scaleY(0);transform-origin:bottom;transition:transform .18s ease-out}
+.bar__tg:is(:hover,:focus-visible){color:var(--black)}
+.bar__tg:is(:hover,:focus-visible)::before{transform:none}
+.bar__tg{position:relative;display:flex;align-items:center;gap:12px;padding:0 20px;border-left:1px solid #3a3b3f;text-decoration:none;font-weight:500;font-size:1rem}
+.bar__tg .px{font-size:14px}
+
+/* Система блоков, образец — «Стать партнёром АБР»:
+   фактура на фоне, ступенчатый заголовок на плашках, под ним один блок с текстом и действием.
+   --o и --w — отступ и ширина в модулях на десктопе, --om — отступ в модулях на мобильном */
+.plates{font:400 var(--plate)/1 var(--serif);letter-spacing:-.045em;text-wrap:nowrap}
+.plates>span:not(.vh){display:block;width:max-content;margin-left:calc(var(--o,0)*var(--u));position:relative;background:#fff;color:var(--black);padding:.19em .34em .23em .32em;height:round(1.42em,1px)}
+/* Номер стоит внутри первой плашки, синий квадрат под ним — её же фон. Так его не отрежет анимация появления */
+.plates>.num:not(.vh){--n:calc(1em*var(--row));padding-left:calc(var(--n) + .32em);background:linear-gradient(90deg,var(--blue) var(--n),#fff var(--n))}
+.num>i{position:absolute;left:0;top:0;width:var(--n);height:100%;display:flex;align-items:center;justify-content:center;font-style:normal;font-variant-numeric:lining-nums;letter-spacing:0;color:#fff}
+.num>i{font-size:1em;line-height:1}
+.plates--black>span:not(.vh){background:var(--black);color:#fff}
+.block{margin-left:calc(var(--o)*var(--u));width:calc(var(--w)*var(--u));background:var(--black);color:#fff;padding:calc(var(--u)*.7)}
+.block--white{background:#fff;color:var(--black)}
+.block>p,p.block{font:400 var(--say)/1.28 var(--ui);letter-spacing:-.022em;text-wrap:pretty}
+.acts{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-top:calc(var(--u)*.55)}
+.acts .link{font-size:1.1875rem;font-weight:500;padding:12px 0;white-space:nowrap}
+.noise{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.veil{background:none!important}.veil>img{visibility:hidden}   /* пока шторка закрыта, под ней ничего нет */
+.curtain{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);image-rendering:pixelated;pointer-events:none}
+.nb{white-space:nowrap}
+.only-m{display:none!important}
+.split i{font-style:normal}
+/* Плашки выезжают по клеткам, одна за другой */
+/* Обрезка на пиксель шире плашки: иначе на дробных размерах она подрезает край и между плашками видна щель */
+.js .plates>:is(span,.ic){clip-path:inset(-1px 101% -1px -1px);transition:clip-path .55s steps(9)}
+.js .plates>span:nth-of-type(2){transition-delay:.14s}.js .plates>span:nth-of-type(3){transition-delay:.28s}.js .plates>span:nth-of-type(n+4){transition-delay:.42s}
+.js .plates>.ic{transition-delay:.1s}
+.js .plates.in>:is(span,.ic){clip-path:inset(-1px)}
+.js .plates.fin>:is(span,.ic){clip-path:none;transition:none}   /* выехали — обрезка больше не нужна */
+/* Плашки стоят ровно встык: высота каждой округлена до целого пикселя */
+.split i,.person i{height:round(1.42em,1px)}
+/* Блок на пиксель заходит вверх на предыдущий: на дробных размерах экрана между ними не видно полоски чужого фона */
+main>section,main~footer{box-shadow:0 -1px 0 var(--edge)}
+.changes,.sub{--edge:var(--paper)}.team,.foot{--edge:var(--black)}:is(.letter,.partners){--edge:var(--blue)}
+
+/* Пиксельная кромка между блоками */
+.edge{position:absolute;left:0;width:100%;z-index:5;pointer-events:none;image-rendering:pixelated}
+
+/* Первый экран */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--blue);min-height:calc(100svh - var(--bar));display:flex;flex-direction:column;justify-content:center;padding:calc(var(--u)*.8) 0 calc(var(--u)*1.6);--plate:min(8.2vw,14.4vh)}
+.hero .plates>.logo{padding:0;background:var(--black)}
+.logo img{height:100%;width:auto}
+
+/* Что меняется: вступление закреплено на экране и идёт только за прокруткой (swarm.js), дальше четыре карточки */
+.changes{position:relative;overflow-x:clip;background:var(--paper);padding:0 0 var(--bot)}
+.intro{height:calc((100svh - var(--bar)) + 220svh)}
+.intro__stage{position:sticky;top:var(--bar);height:calc(100svh - var(--bar));padding-top:min(calc(var(--u)*.75),6svh);--plate:min(5.6vw,10vh)}
+.intro__stage .plates{position:relative;z-index:1;width:max-content}
+.intro__stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* Карточка: синий номер, под ним чёрный квадрат с иконкой, справа заголовок, ниже текст. --r — высота плашки, она же сторона квадратов */
+.cards{margin:calc(var(--u)*1.6) var(--u) 0}   /* на компьютере — лесенкой: каждая следующая на другой стороне и ниже */
+.card{width:calc(var(--u)*10.5);--plate:min(3.1vw,7.2vh);--r:calc(var(--plate)*var(--row))}
+.card+.card{margin-top:calc(var(--u)*1.2)}.card:nth-child(even){margin-left:auto}
+.card .plates{position:relative}
+.card .plates>span:not(.vh){margin-left:0}
+.card .plates>.l2:not(.vh){margin-left:calc(var(--r)*1.7)}.card .plates>.l3:not(.vh){margin-left:var(--r)}
+.card .block{margin:0 0 0 var(--r);width:calc(100% - var(--r))}
+.ic{position:absolute;left:0;top:1.42em;top:round(1.42em,1px);width:1.42em;height:1.42em;background:var(--black);color:#fff;display:grid;place-items:center}
+.ic .px{font-size:.74em}
+
+/* Команда */
+.team{position:relative;isolation:isolate;background:var(--black);color:#fff;padding:var(--top) 0 var(--bot);--plate:min(6.4vw,12vh)}
+.team__g{display:grid;grid-template-columns:repeat(24,1fr);margin-top:calc(var(--u)*1.5)}
+.person{grid-column:2/11}
+.person+.person{grid-column:13/22;margin-top:calc(var(--u)*2)}
+.person__ph{position:relative;aspect-ratio:1;background:var(--blue)}
+.person__ph img{width:100%;height:100%;object-fit:cover}
+.person figcaption{position:relative;margin:calc(var(--u)*-1) 0 0 calc(var(--u)*1)}
+.person i{display:block;width:max-content;font:400 clamp(1.6rem,2.75vw,3.3rem)/1 var(--serif);letter-spacing:-.04em;background:#fff;color:var(--black);padding:.2em .38em .24em .36em}
+.person i+i{margin-left:calc(var(--u)*1)}
+.person span{display:block;margin:18px 0 0 calc(var(--u)*1);font:400 1.1875rem/1.35 var(--ui);letter-spacing:-.01em;color:#d9dadd}
+
+/* Подписка и партнёры */
+.sub,.partners{position:relative;isolation:isolate;overflow:hidden;padding:var(--top) 0 var(--bot);--plate:min(7.8vw,11.6vh)}
+.sub{background:var(--paper);--plate:min(6.3vw,9.8vh)}
+.partners{background:var(--blue)}
+.sub .tg{margin-top:calc(var(--u)*.45);padding-top:calc(var(--u)*.3);border-top:1px solid var(--line);font:500 1.0625rem/1.3 var(--ui);letter-spacing:0}
+.tg .link{padding:8px 0}
+/* Одна строка: поле и кнопка. Под ней мелко согласие, за чертой — канал в MAX */
+.sub form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;margin-top:calc(var(--u)*.5)}
+.sub form>.field{grid-area:1/1}.sub form>.btn{grid-area:1/2;align-self:start;margin-top:calc(1.5em + 10px)}
+.sub form>:is(.agree,.formerr){grid-column:1/-1}
+.sub form[hidden],.sub .hint:empty{display:none}
+.sub .block:has(.done:not([hidden]))>p:not(.tg){display:none}
+.sub .done{margin:0;padding:0;background:none;outline:none;box-shadow:none}
+.sub .agree{margin:14px 0 0}
+/* Обращение: блок на странице. Портрет и белый блок стоят вплотную под заголовком */
+.letter{--plate:min(7.8vw,11.6vh);position:relative;isolation:isolate;background:var(--tone);padding:var(--top) 0 var(--bot)}
+.letter__g{display:grid;grid-template-columns:calc(var(--u)*5) calc(var(--u)*13);margin:0 0 0 calc(var(--u)*3)}
+.letter__ph{position:relative;min-height:calc(var(--u)*5);background:var(--blue)}
+.letter__ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.letter__b{background:#fff;padding:calc(var(--u)*.7)}
+.letter__by{font:400 1.1875rem/1.35 var(--ui);letter-spacing:-.01em;color:var(--grey)}
+.letter__quote{margin-top:calc(var(--u)*.35);font:500 clamp(1.5rem,2.25vw,3rem)/1.2 var(--ui);letter-spacing:-.032em;text-wrap:pretty}
+.mins{display:inline-flex;align-items:center;gap:10px;font-weight:500;color:var(--grey)}.mins .px{font-size:22px}
+
+/* Окно с обращением: по краям видна страница, клик по ней закрывает */
+.pop{--pw:calc(100vw*20/24);width:var(--pw);max-width:none;height:calc(100dvh - var(--bar)*.8);max-height:none;margin:auto;padding:0;border:0;background:#fff;color:var(--black);overflow:clip}
+.pop[open]{display:flex;flex-direction:column}
+.pop::backdrop{background:rgba(18,18,18,.72);cursor:pointer}
+.pop__s{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;container-type:inline-size;outline:0}
+.has-pop{overflow:hidden}
+/* Статья: слева название главы, справа вся статья на одной вертикали. Цвет только в начале */
+.letter__body{--u:calc(100cqw/24);font:400 1.1875rem/1.6 var(--ui);letter-spacing:-.006em}
+.head{background:var(--tone);color:var(--on);padding:calc(var(--u)*1.6) 0 calc(var(--u)*1.8);--plate:min(5.6cqw,10vh)}
+.head .by{margin:20px 0 0 calc(var(--u)*1.5)}
+.head .say{margin:calc(var(--u)*1.2) calc(var(--u)*2) 0 calc(var(--u)*9)}
+.ch{display:grid;grid-template-columns:calc(var(--u)*7.5) minmax(0,1fr);margin:0 calc(var(--u)*2) 0 calc(var(--u)*1.5);padding:calc(var(--u)*1.7) 0 calc(var(--u)*1.9)}
+.ch+.ch{border-top:1px solid var(--line)}
+.ch h3{position:sticky;top:calc(var(--u)*1.7);align-self:start;font:400 clamp(1.8rem,2.9cqw,3rem)/1.08 var(--serif);letter-spacing:-.04em;margin-top:-.12em}
+.ch__t{grid-column:2}
+.ch__t>*+*{margin-top:1.1em}
+.ch__t>.gap,.ch__t>.gap+*{margin-top:2.4em}
+.say{font:500 clamp(1.4rem,2.05cqw,2.3rem)/1.24 var(--ui);letter-spacing:-.028em;text-wrap:pretty}
+.ch__t>.say{margin-top:1.3em}.ch__t>.say:first-child{margin-top:0}.ch__t>.say+*{margin-top:1.5em}
+
+/* Строка окна — как шапка сайта: главы, прогресс чтения и «Закрыть». Не прокручивается */
+.read{position:relative;z-index:20;display:flex;flex:none;height:54px;background:var(--black);color:#fff;font:500 1rem/1 var(--ui);user-select:none}
+.read nav{display:flex}
+.read a{display:flex;align-items:center;padding:0 clamp(12px,1.3vw,22px);text-decoration:none;color:#a9abb1;transition:color .18s}
+.read a:is(:hover,[aria-current]){color:#fff}
+.read button{display:flex;align-items:center;gap:16px;margin-left:auto;padding-left:22px;color:#fff}
+.read button span{display:grid;place-items:center;width:54px;height:54px;background:var(--blue);font-size:14px;transition:background .18s}
+.read button:hover span{background:var(--deep)}
+.read :focus-visible{outline-color:var(--sky);outline-offset:-4px;box-shadow:none}
+.read__p{position:absolute;left:0;bottom:-3px;height:3px;width:calc(var(--p,0)*100%/24);background:var(--blue);pointer-events:none}
+
+/* Вопросы, режим выхода и числа — строки и столбцы через тонкие линии */
+.asks span{display:block;position:relative;padding:.8em 0 .85em 1.7em;border-top:1px solid var(--line);font-weight:500;line-height:1.4;text-wrap:pretty}
+.asks span:last-child{border-bottom:1px solid var(--line)}
+.asks span::before{content:"";position:absolute;left:0;top:1.28em;width:8px;height:8px;background:var(--blue)}
+.lead svg{width:100%;height:auto;overflow:visible;font-family:var(--ui);letter-spacing:0}
+.lead{max-width:26rem}
+.lead rect.b,.lead .labs{opacity:0;transition:opacity 0s;transition-delay:calc(var(--i,22)*45ms)}
+.lead.in rect.b,.lead.in .labs{opacity:1}
+.nums{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0 24px}
+.nums b{display:block;font:400 clamp(3rem,6cqw,6.4rem)/.9 var(--serif);font-variant-numeric:lining-nums;letter-spacing:-.05em}
+.nums span{display:block;margin-top:10px;font-size:1rem;line-height:1.3;color:var(--grey)}
+.ch__t>.formula{font:400 clamp(1.9rem,3.5cqw,3.8rem)/1.1 var(--serif);letter-spacing:-.04em;text-wrap:balance;color:var(--deep)}
+.days li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 24px;align-items:baseline;padding:.8em 0 .85em;border-top:1px solid var(--line);line-height:1.4}
+.days li:last-child{border-bottom:1px solid var(--line)}
+.days b{font:400 1.5rem/1.15 var(--serif);letter-spacing:-.035em}
+.days b::first-letter{text-transform:uppercase}
+
+/* Принципы: заголовки видны сразу, текст по клику */
+.pr{border-top:1px solid var(--line)}
+.prs .pr{margin:0}
+.pr:last-child{border-bottom:1px solid var(--line)}
+.pr summary{display:grid;grid-template-columns:54px 1fr auto;align-items:center;min-height:72px;padding:14px 4px 14px 0;cursor:pointer;list-style:none;font:400 clamp(1.3rem,1.75cqw,2rem)/1.15 var(--serif);letter-spacing:-.03em}
+.pr summary::-webkit-details-marker{display:none}
+.pr summary>i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;background:var(--blue);color:#fff;font:400 1.25rem/1 var(--serif);font-variant-numeric:lining-nums;letter-spacing:0}
+.pr summary .px{font-size:14px;margin-left:20px}
+.pr summary:hover .px{color:var(--blue)}
+.pr__t{padding:4px 0 28px 54px}
+.pr__t p+p{margin-top:1em}
+
+/* Команда и контакты */
+.voice{display:grid;grid-template-columns:calc(var(--u)*3.4) minmax(0,1fr);gap:0 calc(var(--u)*.7);align-items:start}
+.voice img{width:100%;height:auto}
+.voice .say{margin-bottom:.7em}
+.voice footer{margin-top:1em;color:var(--grey)}
+.join{background:var(--paper);padding:calc(var(--u)*.8)}
+.join .acts{gap:12px;margin-top:24px}
+.sign{display:flex;gap:20px;align-items:center;font-size:1.0625rem;line-height:1.45}
+.sign img{width:76px;height:auto}
+.sign p{max-width:26em}
+
+/* Форма */
+.field label{display:block;font-weight:600;margin-bottom:10px}
+.field input{width:100%;height:66px;border:2px solid var(--black);border-radius:0;background:#fff;color:var(--black);padding:0 20px;font:400 1.25rem/1 var(--ui);appearance:none}
+.field input::placeholder{color:#75767b}
+.field input:focus{outline:3px solid var(--blue);outline-offset:0;box-shadow:none}
+.field.bad input{border-color:var(--error);background:#fff4f1}
+.hint{margin-top:9px;font-size:.9375rem;color:var(--grey);display:flex;gap:9px;align-items:flex-start;min-height:1.5em}
+.hint .px{margin-top:.2em;font-size:15px}
+.bad .hint,.formerr{color:var(--error);font-weight:500}
+.agree{margin:16px 0 24px}
+.agree label{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:.875rem;line-height:1.35;color:var(--grey);padding:4px 0}
+.agree a{color:var(--black);text-underline-offset:.2em;padding:8px 0;margin:-8px 0}
+.agree a:hover{color:var(--deep)}
+.agree input{appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--black);background:#fff;display:grid;place-items:center;cursor:pointer}
+.agree input:checked{background:var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 7' shape-rendering='crispEdges' fill='%23fff'%3E%3Cpath d='M8 0h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-2h1v1h1v1h2v-1h1v-1h1v-1h1v-1h1z'/%3E%3C/svg%3E") center/13px no-repeat}
+.agree.bad input{border-color:var(--error)}
+.agree .hint{min-height:0;margin-left:32px}
+.hp{position:absolute;left:-9999px}
+form .btn{min-height:66px}
+.spin rect{animation:sp 1.12s steps(1) infinite;opacity:.25}
+@keyframes sp{0%{opacity:1}45%,100%{opacity:.25}}
+.formerr{margin-top:18px;display:flex;gap:10px}
+.formerr[hidden],.done[hidden],form[hidden]{display:none}
+.done{margin-top:40px;background:#fff;padding:32px;max-width:44rem;display:flex;gap:28px;align-items:flex-start}
+.done .px--big{font-size:60px;color:#fff;background:var(--blue);padding:22px;width:104px;height:104px}
+.done h3{font:400 2rem/1.1 var(--serif);letter-spacing:-.035em}
+.done p{margin:12px 0 18px;overflow-wrap:anywhere}
+/* Подвал */
+.foot{position:relative;background:var(--black);color:#fff;padding:var(--top) var(--pad) 0;overflow:hidden}
+.foot__g{display:grid;grid-template-columns:8fr 8fr 8fr;gap:32px 0;padding-bottom:calc(var(--u)*2)}
+.foot h2{font:400 1.0625rem/1.4 var(--ui);margin-bottom:10px;color:#a9abb1}
+.foot a{display:inline-block;padding:5px 0}
+.foot__last{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:18px}
+.foot__word{position:relative;margin:0 calc(var(--pad)*-1)}
+.foot__word>img{width:100%;height:auto}
+
+@media(max-width:1199px) and (min-width:900px){.sub .block{margin-left:calc(var(--u)*4);width:calc(var(--u)*16)}}
+@media(max-width:1100px) and (min-width:900px){.bar__nav a{padding:0 12px;font-size:.9375rem}}
+@media(min-width:1600px){html{font-size:118.75%}.btn{min-height:4rem}.btn__a{width:3.1rem;font-size:18px}.field input,form .btn{min-height:4.2rem}}
+
+@media(min-width:900px) and (max-height:700px){.partners,.sub{--plate:min(6.3vw,10.2vh)}}
+
+/* Мобильный: те же ступеньки и воздух, ничего не прижато к краям экрана */
+@media(max-width:899px){
+  :root{--u:calc((100vw - 40px)/11);--g:20px;--top:calc(var(--u)*2.6);--bot:calc(var(--u)*4.4);--bar:54px;--say:1.25rem;--pad:20px;--plate:11vw}
+  .bar__nav{margin-left:auto}.bar__nav a:not(.keep){display:none}
+  .bar__nav a{padding:0 14px}.bar__tg{padding:0 16px}
+  .plates>span:not(.vh){margin-left:calc(var(--g) + var(--om,0)*var(--u))}
+  .block{margin-left:calc(var(--g) + var(--om,0)*var(--u));margin-right:var(--g);width:auto;padding:24px 18px 24px}
+  .acts{margin-top:22px;gap:8px}
+  .btn{width:100%;font-size:1rem}.btn__t{padding:10px 0 10px 14px;white-space:nowrap}
+  .hero .plates>.only-m{display:block!important}.hero .plates>.name{display:none!important}
+  .hero{--plate:13.4vw;padding:40px 0 calc(var(--u)*3);justify-content:center}
+  .team{--plate:11vw}
+  .cards{margin:calc(var(--u)*1.2) var(--g) 0}.card{width:auto;--plate:calc(var(--u)*1.7/var(--row))}.card+.card,.card:nth-child(even){margin-top:calc(var(--u)*1.8)}.card .plates>span:not(.vh){margin-left:0}.card .plates>.l2:not(.vh){margin-left:calc(var(--r)*1.4)}.card .plates>.l3:not(.vh){margin-left:var(--r)}
+  .intro{height:calc((100svh - var(--bar)) + 180svh)}.intro__stage{--plate:min(11.4vw,6.6svh);padding-top:min(22px,3svh)}
+  .team__g{display:block;margin-top:calc(var(--u)*1.5)}
+  .person{width:calc(var(--u)*9);margin-left:var(--g)}
+  .person+.person{margin:calc(var(--u)*2) 0 0 calc(var(--g) + var(--u)*2)}
+  .person i{font-size:1.75rem}
+  /* Обращение */
+  .letter{--plate:13.4vw}
+  .letter__g{display:block;margin:0 var(--g)}
+  .letter__ph{min-height:0;width:calc(var(--u)*5);height:calc(var(--u)*5)}
+  .letter__b{margin-top:-1px;padding:22px 18px 24px}
+  .letter__quote{margin-top:14px;font-size:1.5rem;line-height:1.22}
+  .letter__by{font-size:1.0625rem}
+  .letter .acts{margin-top:24px}
+  .pop{width:100vw;height:calc(100dvh - 28px);margin:auto 0 0}
+  .read{touch-action:none}
+  .read nav{flex:1}.read a{display:none;padding:0 20px}.read a[aria-current]{display:flex;pointer-events:none}
+  .read button{padding-left:18px;gap:14px}
+  .letter__body{--u:calc((100cqw - 40px)/11);font-size:1.125rem;line-height:1.58}
+  .head{--plate:11.6cqw;padding:44px 0 40px}
+  .head .by{margin:16px var(--g) 0}.head .say{margin:30px var(--g) 0}
+  .say{font-size:1.4rem;line-height:1.26}
+  .ch{display:block;margin:0 var(--g);padding:44px 0 52px}
+  .ch h3{position:static;font-size:2rem;margin:0 0 26px}
+  .nums{gap:0 14px}.nums b{font-size:3.1rem}.nums span{font-size:.875rem}
+  .ch__t>.formula{font-size:2rem}
+  .days li{grid-template-columns:1fr;gap:4px}
+  .pr summary{grid-template-columns:46px 1fr auto;font-size:1.25rem}.pr summary .px{margin-left:14px}
+  .pr__t{padding:2px 0 26px}
+  .voice{display:block}.voice img{width:calc(var(--u)*5);margin-bottom:22px}
+  .join{margin-left:calc(var(--g)*-1);margin-right:calc(var(--g)*-1);padding:28px var(--g) 30px}
+  .sub,.partners{--plate:11.4vw}
+  .plates>.split:not(.vh){background:none;padding:0;margin-left:0;height:auto}
+  .split i{display:block;width:max-content;margin-left:calc(var(--g) + var(--om)*var(--u));background:var(--black);padding:.19em .34em .23em .32em}
+  .sub .hint:empty{min-height:0}
+  .sub form:not([hidden]){display:block;margin-top:22px}
+  .sub form .btn{margin-top:18px;min-height:58px}.sub .field input{height:58px}
+  .done{flex-direction:column;gap:18px}
+  .tg{margin-top:20px;padding-top:12px}
+  .foot__g{display:block;padding-bottom:48px}
+  .foot__g>*+*{margin-top:28px}
+  .foot a{padding:9px 0}
+}
+@media(max-width:899px) and (max-height:730px){.hero{--plate:min(12.4vw,6.2svh);padding:20px 0 calc(var(--u)*1.5)}.hero .block{padding:18px 18px 16px}.hero .acts{margin-top:16px}.hero .block p{font-size:1.125rem}}
+@media(max-width:374px){.bar__nav a{padding:0 11px}.bar__tg{padding:0 13px;gap:9px}}
+@media(max-width:374px){.btn__t{white-space:normal}.pr summary{font-size:1.15rem}.letter__quote,.say{font-size:1.3rem}.nums b{font-size:2.6rem}.ch__t>.formula{font-size:min(2rem,8.4cqw)}}
+@media(max-width:359px){.bar__tg .px{display:none}.bar__nav a{padding:0 8px}.bar__tg{padding:0 10px}.hero .block p{font-size:1.0625rem}}
+@media(min-width:900px) and (max-width:1199px){.pop{--pw:calc(100vw*22/24)}.read a{padding:0 11px;font-size:.9375rem}}
+/* Без JS: фигуры и кромок нет, тексты на месте */
+html:not(.js) :is(.intro canvas,.edge){display:none}html:not(.js) .intro,html:not(.js) .intro__stage{height:auto}
+html:not(.js) .pop{display:block;position:static;width:auto;height:auto}html:not(.js) .pop__s{overflow:visible}html:not(.js) :is(.read,[data-close],#letter-toggle){display:none}
+@media(prefers-reduced-motion:reduce){
+  .intro{height:auto}
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
