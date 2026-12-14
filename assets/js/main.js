@@ -2,6 +2,7 @@ import { CONFIG } from './config.js'
 import { RM, icon, edge, drawEdges, sizeEdges, rise, curtain, button, noise, roll } from './pixel.js'
 import { Swarm } from './swarm.js'
 import { form } from './form.js'
+import { cursor } from './cursor.js'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
 
 /* Метрика и цели */
@@ -9,7 +10,7 @@ if (/(^|\.)abreview\.ru$/.test(location.hostname) && CONFIG.metrikaId) { window.
 const goal = (n, p) => window.ym ? ym(CONFIG.metrikaId, 'reachGoal', n, p) : console.debug('[цель]', n, p || '')
 document.addEventListener('click', e => { const a = e.target.closest('[data-goal]'); if (a) goal(a.dataset.goal, a.dataset.place && { place: a.dataset.place }) })
 
-$$('[data-i]').forEach(s => icon(s, s.dataset.i)); $$('.btn').forEach(button); $$('.acts .link,.tg .link,.foot .link,#again').forEach(roll); $$('.edge').forEach(edge); $$('.noise').forEach(noise); form(goal)
+$$('[data-i]').forEach(s => icon(s, s.dataset.i)); $$('.btn').forEach(button); $$('.acts .link,.tg .link,.foot .link,#again').forEach(roll); $$('.edge').forEach(edge); $$('.noise').forEach(noise); form(goal); const lift = cursor()
 
 /* Плашки заголовков появляются, когда до них докрутили */
 const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const t = e.target; t.classList.add('in'); setTimeout(() => t.classList.add('fin'), 1200); seen.unobserve(t) } }), { threshold: .35 }); $$('.plates').forEach(p => seen.observe(p))
@@ -25,7 +26,7 @@ let pos = 0, out = 0
 const toChap = (h, smooth) => sc.scrollTo({ top: $(h).closest('.head,.ch').getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop, behavior: smooth && !RM ? 'smooth' : 'instant' })
 const open = (h, user) => {
   if (pop.open) return
-  root.style.paddingRight = innerWidth - root.clientWidth + 'px'; root.classList.add('has-pop'); out?.cancel?.(); out = 0; pop.showModal(); sizeEdges(); rise(pop)
+  root.style.paddingRight = innerWidth - root.clientWidth + 'px'; root.classList.add('has-pop'); out?.cancel?.(); out = 0; pop.showModal(); lift(); sizeEdges(); rise(pop)
   h ? toChap(h) : sc.scrollTop = pos
   if (user) { history.replaceState(null, '', location.pathname + location.search); history.pushState({ letter: 1 }, '');   // якорь убираем, иначе «Назад» уведёт страницу к нему
     goal('abr2027_letter_open') } tick()

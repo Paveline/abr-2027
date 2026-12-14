@@ -17,12 +17,12 @@ export function form(goal) {
     try {
       const r = await fetch(CONFIG.endpoint, { method: 'POST', body: new URLSearchParams(new FormData(f)), signal: ctl.signal }), j = await r.json()
       if (j.ok) { goal('abr2027_subscribe_success'); success(j.status, e) }
-      else if (j.field === 'email') { mark($('#f-email'), email, $('#email-hint'), j.message || T.invalid); email.focus() } else if (j.field === 'consent') { mark($('#f-consent'), consent, $('#consent-hint'), j.message || T.consent) } else fail(j.code === 'rate_limited' ? j.message : T.fail)
+      else if (j.field === 'email') { mark($('#f-email'), email, $('#email-hint'), j.message || T.invalid); email.focus() } else if (j.field === 'consent') { mark($('#f-consent'), consent, $('#consent-hint'), j.message || T.consent) } else fail(j.code === 'rate_limited' ? T.limit : T.fail)
       if (!j.ok) goal('abr2027_subscribe_error')
     } catch (x) { fail(x instanceof TypeError ? T.offline : T.fail); goal('abr2027_subscribe_error') } finally { clearTimeout(tm); busy(false) }
   })
   $('#again').addEventListener('click', () => { done.hidden = true; f.hidden = false; email.value = ''; mark($('#f-email'), email, $('#email-hint'), '', hint); email.focus() })
-  // ?state=error|sending|fail|success — показать состояние формы для согласования макета
+  // ?state=error|sending|fail|limit|offline|success|subscribed|exists — показать состояние формы для согласования макета
   const st = new URLSearchParams(location.search).get('state')
-  if (st) { email.value = st === 'error' ? 'ivanov@dealer' : 'ivanov@dealer.ru'; consent.checked = st !== 'error'; ({ error: () => { vEmail(); vConsent() }, sending: () => busy(true), fail: () => fail(T.fail), success: () => success('confirm', email.value) })[st]?.(); $('#subscribe').scrollIntoView({ behavior: 'instant' }) }
+  if (st) { email.value = st === 'error' ? 'ivanov@dealer' : 'ivanov@dealer.ru'; consent.checked = st !== 'error'; ({ error: () => { vEmail(); vConsent() }, sending: () => busy(true), fail: () => fail(T.fail), limit: () => fail(T.limit), offline: () => fail(T.offline), success: () => success('confirm', email.value), subscribed: () => success('subscribed', email.value), exists: () => success('exists', email.value) })[st]?.(); $('#subscribe').scrollIntoView({ behavior: 'instant' }) }
 }

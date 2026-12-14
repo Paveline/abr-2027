@@ -35,13 +35,13 @@ export function spinner() {
 }
 
 // Кромка между блоками: клетки следующего блока съедают текущий по мере прокрутки.
-// data-a / data-b — рядов над и под границей, data-from — с какого модуля начинать (на мобильном такая кромка выключена)
+// data-a / data-b — рядов над и под границей (data-d — над границей на компьютере), data-from — с какого модуля начинать (на мобильном такая кромка выключена)
 // Q — точек на клетку по высоте: у самой границы клетка заходит на соседний блок на пару точек, чтобы не было щели
 const edges = [], Q = 30
 const col = v => v && v.startsWith('--') ? getComputedStyle(document.documentElement).getPropertyValue(v).trim() : v // цвет: готовый или имя переменной из main.css
 export function edge(cv) {
   const d = cv.dataset, o = { ...d, next: col(d.next), prev: col(d.prev), accent: col(d.accent), cv, sec: cv.parentElement, a: +cv.dataset.a, b: +cv.dataset.b, g: cv.getContext('2d'), last: -1, seed: edges.length * 7.3 }
-  const size = () => { const n = innerWidth < 900 ? 12 : 24; o.n = n; cv.width = n; cv.height = (o.a + o.b) * Q; const u = (o.sec.clientWidth || document.documentElement.clientWidth) / n; cv.style.height = u * (o.a + o.b) + 'px'; cv.style.bottom = -u * o.b + 'px'; o.last = -1 }
+  const size = () => { const n = innerWidth < 900 ? 12 : 24; o.n = n; o.a = +(n === 24 && d.d || d.a); cv.width = n; cv.height = (o.a + o.b) * Q; const u = (o.sec.clientWidth || document.documentElement.clientWidth) / n; cv.style.height = u * (o.a + o.b) + 'px'; cv.style.bottom = -u * o.b + 'px'; o.last = -1 }
   o.size = size; size(); addEventListener('resize', size); edges.push(o)
 }
 export const sizeEdges = () => edges.forEach(o => o.size()) // после открытия окна: до этого у блоков внутри него нет ширины

@@ -112,16 +112,32 @@ main>section,main~footer{box-shadow:0 -1px 0 var(--edge)}
 /* Пиксельная кромка между блоками */
 .edge{position:absolute;left:0;width:100%;z-index:5;pointer-events:none;image-rendering:pixelated}
 
+/* Курсор-пиксель (cursor.js) */
+.cur{--s:16px;--t:16px;position:fixed;inset:0 auto auto 0;width:var(--s);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--s)/-2);padding:0;border:0;background:none;overflow:visible;pointer-events:none;-webkit-backdrop-filter:grayscale(1) brightness(.86) invert(1) contrast(30);backdrop-filter:grayscale(1) brightness(.86) invert(1) contrast(30);transition:width .14s steps(3),height .14s steps(3),margin .14s steps(3)}
+.cur[data-k=link]{--s:36px;--t:36px}.cur[data-k=text]{--s:4px;--t:32px}
+.cur.is-down{--s:10px;--t:10px}.cur[data-k=link].is-down{--s:24px;--t:24px}
+.has-cur,.has-cur *,.has-cur ::backdrop{cursor:none!important}
+
 /* Первый экран */
 .hero{position:relative;isolation:isolate;overflow:hidden;background:var(--blue);min-height:calc(100svh - var(--bar));display:flex;flex-direction:column;justify-content:center;padding:calc(var(--u)*.8) 0 calc(var(--u)*1.6);--plate:min(8.2vw,14.4vh)}
 .hero .plates>.logo{padding:0;background:var(--black)}
 .logo img{height:100%;width:auto}
+/* Компьютер: одна фигура по центру экрана. Логотип во всю ширину, под ним «меняется» и блок с текстом в один ряд.
+   Всё считается от высоты плашки --h: пропорции логотипа 464.753×62.9256 дают ширину фигуры --W; --c — ширина «меняется» */
+@media(min-width:900px){
+  .hero{--h:round(min(var(--u)*22,(100svh - var(--bar))*1.75)*62.9256/464.753,1px);--W:round(var(--h)*464.753/62.9256,1px);--c:round(var(--W)*.508,1px);--m:round((100vw - var(--W))/2,1px);--plate:calc(var(--h)/1.42);--tail:max(var(--u)*5,30svh);min-height:calc(100svh - var(--bar) + var(--tail));padding:0 0 var(--tail)}   /* --tail — синий хвост под первым экраном: переход ко второму блоку не начинается сразу */
+  .hero .plates>:is(.name,.word){margin-left:var(--m)}
+  .hero .plates>.name{width:var(--W)}.name img{width:100%}
+  .hero .plates>.word{width:var(--c)}
+  .hero .block{margin:calc(var(--h)*-1) 0 0 calc(var(--m) + var(--c));width:calc(var(--W) - var(--c));padding:calc(var(--u)*.7) calc(var(--u)*.6) calc(var(--u)*.7) calc(var(--u)*.7)}
+}
 
 /* Что меняется: вступление закреплено на экране и идёт только за прокруткой (swarm.js), дальше четыре карточки */
 .changes{position:relative;overflow-x:clip;background:var(--paper);padding:0 0 var(--bot)}
-.intro{height:calc((100svh - var(--bar)) + 220svh)}
+.intro{height:calc((100svh - var(--bar)) + 240svh)}
 .intro__stage{position:sticky;top:var(--bar);height:calc(100svh - var(--bar));padding-top:min(calc(var(--u)*.75),6svh);--plate:min(5.6vw,10vh)}
 .intro__stage .plates{position:relative;z-index:1;width:max-content}
+.intro__stage .plates[style]>span{transform:translateX(calc(var(--away)*-1*(100% + var(--u)*5)))}   /* на компьютере заголовок уезжает за край вслед за прокруткой, чтобы шар занял весь экран (swarm.js) */
 .intro__stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 /* Карточка: синий номер, под ним чёрный квадрат с иконкой, справа заголовок, ниже текст. --r — высота плашки, она же сторона квадратов */
 .cards{margin:calc(var(--u)*1.6) var(--u) 0}   /* на компьютере — лесенкой: каждая следующая на другой стороне и ниже */
