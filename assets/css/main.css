@@ -64,6 +64,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* Шапка — чёрная строка с обложки: логотип, разделы через волосные линии, знак на синем квадрате */
 .bar{position:sticky;top:0;z-index:50;height:var(--bar);display:flex;background:var(--black);color:#fff}
 .bar__logo img{height:var(--bar);width:auto}
+/* Слоган — подпись к логотипу в две строки */
+.bar__s{align-self:center;margin:0 0 0 14px;font:500 .875rem/1.2 var(--ui);letter-spacing:-.01em;white-space:nowrap}
 .bar__nav{display:flex;margin-left:auto}
 .bar__nav a{position:relative;border-left:1px solid #3a3b3f;display:flex;align-items:center;padding:0 clamp(14px,1.5vw,26px);text-decoration:none;font-size:1rem;font-weight:500}
 /* Раздел на странице: полоска снизу. MAX ведёт на другой сайт, поэтому заливается целиком */
@@ -316,6 +318,8 @@ form .btn{min-height:66px}
   :root{--u:calc((100vw - 40px)/11);--g:20px;--top:calc(var(--u)*2.6);--bot:calc(var(--u)*4.4);--bar:54px;--say:1.25rem;--pad:20px;--plate:11vw}
   .bar__nav{margin-left:auto}.bar__nav a:not(.keep){display:none}
   .bar__nav a{padding:0 14px}.bar__tg{padding:0 16px}
+  /* Чтобы слоган поместился, на телефоне логотип чуть ниже и у MAX нет стрелки */
+  .bar__s{font-size:11px;margin-left:7px}.bar__logo{align-self:center}.bar__logo img{height:46px}
   .plates>span:not(.vh){margin-left:calc(var(--g) + var(--om,0)*var(--u))}
   .block{margin-left:calc(var(--g) + var(--om,0)*var(--u));margin-right:var(--g);width:auto;padding:24px 18px 24px}
   .acts{margin-top:22px;gap:8px}
@@ -369,9 +373,10 @@ form .btn{min-height:66px}
 }
 /* Низкий экран телефона: класс .short ставит скрипт в <head> по высоте при загрузке, а не media-запрос — иначе при прокрутке, когда прячется панель браузера, первый экран менял размер */
 @media(max-width:899px){:where(.short) .hero{--plate:min(12.4vw,calc(var(--vh)*6.2));padding:20px 0 calc(var(--u)*1.5)}:where(.short) .hero .block{padding:18px 18px 16px}:where(.short) .hero .acts{margin-top:16px}:where(.short) .hero .block p{font-size:1.125rem}}
-@media(max-width:374px){.bar__nav a{padding:0 11px}.bar__tg{padding:0 13px;gap:9px}}
+@media(max-width:479px){.bar__tg .px{display:none}.bar__nav a{padding:0 10px;font-size:.9375rem}.bar__tg{padding:0 11px;font-size:.9375rem}}
+@media(max-width:374px){.bar__s{font-size:10px;margin-left:5px}.bar__logo img{height:42px}.bar__nav a,.bar__tg{padding:0 8px;font-size:.875rem}}
 @media(max-width:374px){.btn__t{white-space:normal}.pr summary{font-size:1.15rem}.letter__quote,.say{font-size:1.3rem}.nums b{font-size:2.6rem}.ch__t>.formula{font-size:min(2rem,8.4cqw)}}
-@media(max-width:359px){.bar__tg .px{display:none}.bar__nav a{padding:0 8px}.bar__tg{padding:0 10px}.hero .block p{font-size:1.0625rem}}
+@media(max-width:359px){.bar__s{display:none}.bar__logo img{height:var(--bar)}.bar__nav a{padding:0 8px;font-size:1rem}.bar__tg{padding:0 10px;font-size:1rem}.hero .block p{font-size:1.0625rem}}
 @media(min-width:900px) and (max-width:1199px){.pop{--pw:calc(100vw*22/24)}.read a{padding:0 11px;font-size:.9375rem}}
 /* Без JS: фигуры и кромок нет, тексты на месте */
 html:not(.js) :is(.intro canvas,.edge){display:none}html:not(.js) .intro,html:not(.js) .intro__stage{height:auto}
