@@ -1,3 +1,4 @@
+:root{--vh:1svh}   /* 1% высоты экрана; на телефоне фиксируется при загрузке (index.html), чтобы прячущаяся панель браузера не меняла размеры */
 @font-face{font-family:"Medeo Sans";src:url(../fonts/medeo-sans-cyrillic.woff2) format("woff2");font-weight:400 600;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
 @font-face{font-family:"Medeo Sans";src:url(../fonts/medeo-sans-latin.woff2) format("woff2");font-weight:400 600;unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2122,U+2191,U+2193,U+2212;font-display:swap}
 @font-face{font-family:"ABR Display";src:url(../fonts/abr-display-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
@@ -14,10 +15,10 @@
   --u:calc(100vw/24);              /* модуль сетки: 24 квадрата по ширине */
   --bar:clamp(54px,var(--u),76px);
   --pad:calc(var(--u)*.5);
-  --top:min(calc(var(--u)*2.4),14svh); /* от границы блока до заголовка, одинаково у всех */
+  --top:min(calc(var(--u)*2.4),calc(var(--vh)*14)); /* от границы блока до заголовка, одинаково у всех */
   --bot:calc(var(--u)*4);           /* от последнего элемента до границы блока */
   --row:1.42;                       /* высота плашки в кеглях */
-  --plate:min(7.4vw,11.5vh);       /* кегль заголовков на плашках */
+  --plate:min(7.4vw,calc(var(--vh)*11.5));       /* кегль заголовков на плашках */
   --say:clamp(1.25rem,1.85vw,2.1rem); /* кегль текста в блоках */
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -51,11 +52,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .btn__t{display:flex;align-items:center;padding:10px 22px;flex:1}
 .btn__a{flex:none;display:grid;place-items:center;width:44px;margin:6px 6px 6px 0;background:var(--box);color:var(--boxfg);font-size:14px;overflow:hidden}
 .btn__a .px{transition:transform .28s steps(5)}
-.btn:hover{color:var(--hfg)}
-.btn:hover .btn__a .px{transform:translate(0,0);animation:nudge .36s steps(6)}
+.btn.is-h{color:var(--hfg)}
+.btn.is-h .btn__a .px{transform:translate(0,0);animation:nudge .36s steps(6)}
 @keyframes nudge{0%{transform:none}49%{transform:translate(26px,-26px)}50%{transform:translate(-26px,26px)}100%{transform:none}}
 /* Плюс и крестик никуда не улетают: лучи на месте сворачиваются в центр и разворачиваются по клетке (1/7 иконки) */
-.btn--still:hover .btn__a .px{animation:fold .46s step-end}
+.btn--still.is-h .btn__a .px{animation:fold .46s step-end}
 @keyframes fold{0%{clip-path:inset(0)}14%{clip-path:inset(14.3%)}28%{clip-path:inset(28.6%)}42%{clip-path:inset(42.9%)}62%{clip-path:inset(28.6%)}78%{clip-path:inset(14.3%)}92%,100%{clip-path:inset(0)}}
 .btn--light{--bg:#fff;--fg:var(--black)}
 .btn[aria-busy=true]{pointer-events:none}
@@ -119,13 +120,13 @@ main>section,main~footer{box-shadow:0 -1px 0 var(--edge)}
 .has-cur,.has-cur *,.has-cur ::backdrop{cursor:none!important}
 
 /* Первый экран */
-.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--blue);min-height:calc(100svh - var(--bar));display:flex;flex-direction:column;justify-content:center;padding:calc(var(--u)*.8) 0 calc(var(--u)*1.6);--plate:min(8.2vw,14.4vh)}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--blue);min-height:calc(calc(var(--vh)*100) - var(--bar));display:flex;flex-direction:column;justify-content:center;padding:calc(var(--u)*.8) 0 calc(var(--u)*1.6);--plate:min(8.2vw,calc(var(--vh)*14.4))}
 .hero .plates>.logo{padding:0;background:var(--black)}
 .logo img{height:100%;width:auto}
 /* Компьютер: одна фигура по центру экрана. Логотип во всю ширину, под ним «меняется» и блок с текстом в один ряд.
    Всё считается от высоты плашки --h: пропорции логотипа 464.753×62.9256 дают ширину фигуры --W; --c — ширина «меняется» */
 @media(min-width:900px){
-  .hero{--h:round(min(var(--u)*22,(100svh - var(--bar))*1.75)*62.9256/464.753,1px);--W:round(var(--h)*464.753/62.9256,1px);--c:round(var(--W)*.508,1px);--m:round((100vw - var(--W))/2,1px);--plate:calc(var(--h)/1.42);--tail:max(var(--u)*5,30svh);min-height:calc(100svh - var(--bar) + var(--tail));padding:0 0 var(--tail)}   /* --tail — синий хвост под первым экраном: переход ко второму блоку не начинается сразу */
+  .hero{--h:round(min(var(--u)*22,(calc(var(--vh)*100) - var(--bar))*1.75)*62.9256/464.753,1px);--W:round(var(--h)*464.753/62.9256,1px);--c:round(var(--W)*.508,1px);--m:round((100vw - var(--W))/2,1px);--plate:calc(var(--h)/1.42);--tail:max(var(--u)*5,calc(var(--vh)*30));min-height:calc(calc(var(--vh)*100) - var(--bar) + var(--tail));padding:0 0 var(--tail)}   /* --tail — синий хвост под первым экраном: переход ко второму блоку не начинается сразу */
   .hero .plates>:is(.name,.word){margin-left:var(--m)}
   .hero .plates>.name{width:var(--W)}.name img{width:100%}
   .hero .plates>.word{width:var(--c)}
@@ -134,14 +135,14 @@ main>section,main~footer{box-shadow:0 -1px 0 var(--edge)}
 
 /* Что меняется: вступление закреплено на экране и идёт только за прокруткой (swarm.js), дальше четыре карточки */
 .changes{position:relative;overflow-x:clip;background:var(--paper);padding:0 0 var(--bot)}
-.intro{height:calc((100svh - var(--bar)) + 240svh)}
-.intro__stage{position:sticky;top:var(--bar);height:calc(100svh - var(--bar));padding-top:min(calc(var(--u)*.75),6svh);--plate:min(5.6vw,10vh)}
+.intro{height:calc((calc(var(--vh)*100) - var(--bar)) + calc(var(--vh)*300))}
+.intro__stage{position:sticky;top:var(--bar);height:calc(calc(var(--vh)*100) - var(--bar));padding-top:min(calc(var(--u)*.75),calc(var(--vh)*6));--plate:min(5.6vw,calc(var(--vh)*10))}
 .intro__stage .plates{position:relative;z-index:1;width:max-content}
 .intro__stage .plates[style]>span{transform:translateX(calc(var(--away)*-1*(100% + var(--u)*5)))}   /* на компьютере заголовок уезжает за край вслед за прокруткой, чтобы шар занял весь экран (swarm.js) */
 .intro__stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 /* Карточка: синий номер, под ним чёрный квадрат с иконкой, справа заголовок, ниже текст. --r — высота плашки, она же сторона квадратов */
 .cards{margin:calc(var(--u)*1.6) var(--u) 0}   /* на компьютере — лесенкой: каждая следующая на другой стороне и ниже */
-.card{width:calc(var(--u)*10.5);--plate:min(3.1vw,7.2vh);--r:calc(var(--plate)*var(--row))}
+.card{width:calc(var(--u)*10.5);--plate:min(3.1vw,calc(var(--vh)*7.2));--r:calc(var(--plate)*var(--row))}
 .card+.card{margin-top:calc(var(--u)*1.2)}.card:nth-child(even){margin-left:auto}
 .card .plates{position:relative}
 .card .plates>span:not(.vh){margin-left:0}
@@ -151,10 +152,10 @@ main>section,main~footer{box-shadow:0 -1px 0 var(--edge)}
 .ic .px{font-size:.74em}
 
 /* Команда */
-.team{position:relative;isolation:isolate;background:var(--black);color:#fff;padding:var(--top) 0 var(--bot);--plate:min(6.4vw,12vh)}
+.team{position:relative;isolation:isolate;background:var(--black);color:#fff;padding:var(--top) 0 var(--bot);--plate:min(6.4vw,calc(var(--vh)*12))}
 .team__g{display:grid;grid-template-columns:repeat(24,1fr);margin-top:calc(var(--u)*1.5)}
-.person{grid-column:2/11}
-.person+.person{grid-column:13/22;margin-top:calc(var(--u)*2)}
+.person{grid-column:3/12}   /* поля слева и справа равны: подписи выступают на модуль вправо */
+.person+.person{grid-column:14/23;margin-top:calc(var(--u)*2)}
 .person__ph{position:relative;aspect-ratio:1;background:var(--blue)}
 .person__ph img{width:100%;height:100%;object-fit:cover}
 .person figcaption{position:relative;margin:calc(var(--u)*-1) 0 0 calc(var(--u)*1)}
@@ -163,21 +164,32 @@ main>section,main~footer{box-shadow:0 -1px 0 var(--edge)}
 .person span{display:block;margin:18px 0 0 calc(var(--u)*1);font:400 1.1875rem/1.35 var(--ui);letter-spacing:-.01em;color:#d9dadd}
 
 /* Подписка и партнёры */
-.sub,.partners{position:relative;isolation:isolate;overflow:hidden;padding:var(--top) 0 var(--bot);--plate:min(7.8vw,11.6vh)}
-.sub{background:var(--paper);--plate:min(6.3vw,9.8vh)}
+.sub,.partners{position:relative;isolation:isolate;overflow:hidden;padding:var(--top) 0 var(--bot);--plate:min(7.8vw,calc(var(--vh)*11.6))}
+.sub{background:var(--paper);--plate:min(6.3vw,calc(var(--vh)*9.8))}
 .partners{background:var(--blue)}
 .sub .tg{margin-top:calc(var(--u)*.45);padding-top:calc(var(--u)*.3);border-top:1px solid var(--line);font:500 1.0625rem/1.3 var(--ui);letter-spacing:0}
 .tg .link{padding:8px 0}
 /* Одна строка: поле и кнопка. Под ней мелко согласие, за чертой — канал в MAX */
-.sub form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;margin-top:calc(var(--u)*.5)}
-.sub form>.field{grid-area:1/1}.sub form>.btn{grid-area:1/2;align-self:start;margin-top:calc(1.5em + 10px)}
-.sub form>:is(.agree,.formerr){grid-column:1/-1}
-.sub form[hidden],.sub .hint:empty{display:none}
+:is(.sub,.sp) form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;margin-top:calc(var(--u)*.5)}
+:is(.sub,.sp) form>.field{grid-area:1/1}:is(.sub,.sp) form>.btn{grid-area:1/2;align-self:start;margin-top:calc(1.5em + 10px)}
+:is(.sub,.sp) form>:is(.agree,.formerr){grid-column:1/-1}
+:is(.sub,.sp) form[hidden],:is(.sub,.sp) .hint:empty{display:none}
 .sub .block:has(.done:not([hidden]))>p:not(.tg){display:none}
-.sub .done{margin:0;padding:0;background:none;outline:none;box-shadow:none}
-.sub .agree{margin:14px 0 0}
+:is(.sub,.sp) .done{margin:0;padding:0;background:none;outline:none;box-shadow:none}
+:is(.sub,.sp) .agree{margin:14px 0 0}
+/* Окно подписки: та же форма, что в блоке. Открывается по кнопке на первом экране и под карточкой «Печатный журнал» */
+.pop--sub .read{justify-content:space-between}
+.read__t{display:flex;align-items:center;padding:0 22px;color:#a9abb1}
+/* Окно того же размера, что окно обращения; форма посередине */
+.sp{flex:1;min-height:0;display:flex;overflow:hidden auto;overscroll-behavior:contain;outline:0;padding:calc(var(--u)*.7)}
+.sp__in{width:min(100%,calc(var(--u)*13));margin:auto}
+.sp__h{font:400 clamp(2.2rem,3.3vw,3.6rem)/1 var(--serif);letter-spacing:-.04em;text-wrap:balance}
+.sp__l{margin-top:18px;max-width:34em;font:400 var(--say)/1.28 var(--ui);letter-spacing:-.022em;text-wrap:pretty}
+.sp:has(.done:not([hidden]))>:is(.sp__h,.sp__l){display:none}   /* после отправки остаётся только ответ, раздел видно в чёрной строке */
+.sp .tg{margin-top:calc(var(--u)*.4);padding-top:calc(var(--u)*.25);border-top:1px solid var(--line);font:500 1.0625rem/1.3 var(--ui)}
+.card .acts{margin-top:calc(var(--u)*.45)}.card .btn__t{white-space:normal}
 /* Обращение: блок на странице. Портрет и белый блок стоят вплотную под заголовком */
-.letter{--plate:min(7.8vw,11.6vh);position:relative;isolation:isolate;background:var(--tone);padding:var(--top) 0 var(--bot)}
+.letter{--plate:min(7.8vw,calc(var(--vh)*11.6));position:relative;isolation:isolate;background:var(--tone);padding:var(--top) 0 var(--bot)}
 .letter__g{display:grid;grid-template-columns:calc(var(--u)*5) calc(var(--u)*13);margin:0 0 0 calc(var(--u)*3)}
 .letter__ph{position:relative;min-height:calc(var(--u)*5);background:var(--blue)}
 .letter__ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
@@ -194,7 +206,7 @@ main>section,main~footer{box-shadow:0 -1px 0 var(--edge)}
 .has-pop{overflow:hidden}
 /* Статья: слева название главы, справа вся статья на одной вертикали. Цвет только в начале */
 .letter__body{--u:calc(100cqw/24);font:400 1.1875rem/1.6 var(--ui);letter-spacing:-.006em}
-.head{background:var(--tone);color:var(--on);padding:calc(var(--u)*1.6) 0 calc(var(--u)*1.8);--plate:min(5.6cqw,10vh)}
+.head{background:var(--tone);color:var(--on);padding:calc(var(--u)*1.6) 0 calc(var(--u)*1.8);--plate:min(5.6cqw,calc(var(--vh)*10))}
 .head .by{margin:20px 0 0 calc(var(--u)*1.5)}
 .head .say{margin:calc(var(--u)*1.2) calc(var(--u)*2) 0 calc(var(--u)*9)}
 .ch{display:grid;grid-template-columns:calc(var(--u)*7.5) minmax(0,1fr);margin:0 calc(var(--u)*2) 0 calc(var(--u)*1.5);padding:calc(var(--u)*1.7) 0 calc(var(--u)*1.9)}
@@ -297,7 +309,7 @@ form .btn{min-height:66px}
 @media(max-width:1100px) and (min-width:900px){.bar__nav a{padding:0 12px;font-size:.9375rem}}
 @media(min-width:1600px){html{font-size:118.75%}.btn{min-height:4rem}.btn__a{width:3.1rem;font-size:18px}.field input,form .btn{min-height:4.2rem}}
 
-@media(min-width:900px) and (max-height:700px){.partners,.sub{--plate:min(6.3vw,10.2vh)}}
+@media(min-width:900px) and (max-height:700px){.partners,.sub{--plate:min(6.3vw,calc(var(--vh)*10.2))}}
 
 /* Мобильный: те же ступеньки и воздух, ничего не прижато к краям экрана */
 @media(max-width:899px){
@@ -312,7 +324,7 @@ form .btn{min-height:66px}
   .hero{--plate:13.4vw;padding:40px 0 calc(var(--u)*3);justify-content:center}
   .team{--plate:11vw}
   .cards{margin:calc(var(--u)*1.2) var(--g) 0}.card{width:auto;--plate:calc(var(--u)*1.7/var(--row))}.card+.card,.card:nth-child(even){margin-top:calc(var(--u)*1.8)}.card .plates>span:not(.vh){margin-left:0}.card .plates>.l2:not(.vh){margin-left:calc(var(--r)*1.4)}.card .plates>.l3:not(.vh){margin-left:var(--r)}
-  .intro{height:calc((100svh - var(--bar)) + 180svh)}.intro__stage{--plate:min(11.4vw,6.6svh);padding-top:min(22px,3svh)}
+  .intro{height:calc((calc(var(--vh)*100) - var(--bar)) + calc(var(--vh)*220))}.intro__stage{--plate:min(11.4vw,calc(var(--vh)*6.6));padding-top:min(22px,calc(var(--vh)*3))}
   .team__g{display:block;margin-top:calc(var(--u)*1.5)}
   .person{width:calc(var(--u)*9);margin-left:var(--g)}
   .person+.person{margin:calc(var(--u)*2) 0 0 calc(var(--g) + var(--u)*2)}
@@ -345,23 +357,25 @@ form .btn{min-height:66px}
   .sub,.partners{--plate:11.4vw}
   .plates>.split:not(.vh){background:none;padding:0;margin-left:0;height:auto}
   .split i{display:block;width:max-content;margin-left:calc(var(--g) + var(--om)*var(--u));background:var(--black);padding:.19em .34em .23em .32em}
-  .sub .hint:empty{min-height:0}
-  .sub form:not([hidden]){display:block;margin-top:22px}
-  .sub form .btn{margin-top:18px;min-height:58px}.sub .field input{height:58px}
+  :is(.sub,.sp) .hint:empty{min-height:0}
+  :is(.sub,.sp) form:not([hidden]){display:block;margin-top:22px}
+  :is(.sub,.sp) form .btn{margin-top:18px;min-height:58px}:is(.sub,.sp) .field input{height:58px}
+  .sp{padding:28px var(--g) 32px}.sp__in{width:100%;margin:0}   /* на телефоне форма сверху: клавиатура снизу её не закроет */.sp__h{font-size:2.1rem}.sp__l{margin-top:12px}.read__t{padding:0 18px}
   .done{flex-direction:column;gap:18px}
   .tg{margin-top:20px;padding-top:12px}
   .foot__g{display:block;padding-bottom:48px}
   .foot__g>*+*{margin-top:28px}
   .foot a{padding:9px 0}
 }
-@media(max-width:899px) and (max-height:730px){.hero{--plate:min(12.4vw,6.2svh);padding:20px 0 calc(var(--u)*1.5)}.hero .block{padding:18px 18px 16px}.hero .acts{margin-top:16px}.hero .block p{font-size:1.125rem}}
+/* Низкий экран телефона: класс .short ставит скрипт в <head> по высоте при загрузке, а не media-запрос — иначе при прокрутке, когда прячется панель браузера, первый экран менял размер */
+@media(max-width:899px){:where(.short) .hero{--plate:min(12.4vw,calc(var(--vh)*6.2));padding:20px 0 calc(var(--u)*1.5)}:where(.short) .hero .block{padding:18px 18px 16px}:where(.short) .hero .acts{margin-top:16px}:where(.short) .hero .block p{font-size:1.125rem}}
 @media(max-width:374px){.bar__nav a{padding:0 11px}.bar__tg{padding:0 13px;gap:9px}}
 @media(max-width:374px){.btn__t{white-space:normal}.pr summary{font-size:1.15rem}.letter__quote,.say{font-size:1.3rem}.nums b{font-size:2.6rem}.ch__t>.formula{font-size:min(2rem,8.4cqw)}}
 @media(max-width:359px){.bar__tg .px{display:none}.bar__nav a{padding:0 8px}.bar__tg{padding:0 10px}.hero .block p{font-size:1.0625rem}}
 @media(min-width:900px) and (max-width:1199px){.pop{--pw:calc(100vw*22/24)}.read a{padding:0 11px;font-size:.9375rem}}
 /* Без JS: фигуры и кромок нет, тексты на месте */
 html:not(.js) :is(.intro canvas,.edge){display:none}html:not(.js) .intro,html:not(.js) .intro__stage{height:auto}
-html:not(.js) .pop{display:block;position:static;width:auto;height:auto}html:not(.js) .pop__s{overflow:visible}html:not(.js) :is(.read,[data-close],#letter-toggle){display:none}
+html:not(.js) .pop--sub{display:none!important}html:not(.js) .pop{display:block;position:static;width:auto;height:auto}html:not(.js) .pop__s{overflow:visible}html:not(.js) :is(.read,[data-close],#letter-toggle){display:none}
 @media(prefers-reduced-motion:reduce){
   .intro{height:auto}
   html{scroll-behavior:auto}

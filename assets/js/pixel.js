@@ -42,7 +42,7 @@ const col = v => v && v.startsWith('--') ? getComputedStyle(document.documentEle
 export function edge(cv) {
   const d = cv.dataset, o = { ...d, next: col(d.next), prev: col(d.prev), accent: col(d.accent), cv, sec: cv.parentElement, a: +cv.dataset.a, b: +cv.dataset.b, g: cv.getContext('2d'), last: -1, seed: edges.length * 7.3 }
   const size = () => { const n = innerWidth < 900 ? 12 : 24; o.n = n; o.a = +(n === 24 && d.d || d.a); cv.width = n; cv.height = (o.a + o.b) * Q; const u = (o.sec.clientWidth || document.documentElement.clientWidth) / n; cv.style.height = u * (o.a + o.b) + 'px'; cv.style.bottom = -u * o.b + 'px'; o.last = -1 }
-  o.size = size; size(); addEventListener('resize', size); edges.push(o)
+  let wd = innerWidth; o.size = size; size(); addEventListener('resize', () => { if (innerWidth !== wd) { wd = innerWidth; size() } }); edges.push(o)
 }
 export const sizeEdges = () => edges.forEach(o => o.size()) // после открытия окна: до этого у блоков внутри него нет ширины
 export function drawEdges() {
@@ -88,8 +88,10 @@ export function button(b) {
   const draw = () => { p += Math.sign(to - p) * .09; p = clamp(p); g.clearRect(0, 0, w, h); g.fillStyle = getComputedStyle(b).getPropertyValue('--hbg').trim()
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (p > hash(x, y, 2) * .6 + x / w * .4 - .001 && p > 0) g.fillRect(x, y, 1, 1)
     raf = Math.abs(p - to) > .01 ? requestAnimationFrame(draw) : 0 }
-  const go = v => { to = v; if (!w || b.offsetWidth !== b._w) { b._w = b.offsetWidth; w = cv.width = Math.ceil(b.offsetWidth / 8); h = cv.height = Math.ceil(b.offsetHeight / 8) } if (RM) p = v; if (!raf) raf = requestAnimationFrame(draw) }
-  b.addEventListener('pointerenter', e => e.pointerType !== 'touch' && go(1)); b.addEventListener('pointerleave', () => go(0))
+  const go = v => { to = v; b.classList.toggle('is-h', !!v); if (!w || b.offsetWidth !== b._w) { b._w = b.offsetWidth; w = cv.width = Math.ceil(b.offsetWidth / 8); h = cv.height = Math.ceil(b.offsetHeight / 8) } if (RM) p = v; if (!raf) raf = requestAnimationFrame(draw) }
+  b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && go(1)); b.addEventListener('pointerleave', () => go(0))
+  // Ушли по ссылке или в другую вкладку и вернулись — кнопка снова в обычном виде, текст виден
+  const off = () => { to = p = 0; b.classList.remove('is-h'); if (w) g.clearRect(0, 0, w, h) }; addEventListener('pageshow', off); addEventListener('blur', off); document.addEventListener('visibilitychange', off)
 }
 
 // Пиксельный фон: сетка квадратов, каждый либо крупный, либо точка. Медленно перетекает и откликается на курсор

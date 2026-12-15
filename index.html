@@ -15,8 +15,11 @@
 <meta property="og:image" content="https://paveline.github.io/abr-2027/assets/img/og.jpg">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/medeo-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/abr-display-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/main.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');
+// --vh: 1% высоты окна. На телефоне меняется только при повороте: в Telegram и других встроенных браузерах окно растёт, когда при прокрутке прячется панель, и без этого плашки увеличивались, а сцена дрожала
+(function(){var r=document.documentElement,w=0,t=matchMedia('(pointer:coarse)').matches,f=function(){if(t&&innerWidth===w)return;w=innerWidth;r.style.setProperty('--vh',innerHeight/100+'px');r.classList.toggle('short',innerHeight<=730)};f();addEventListener('resize',f)})()</script>
 <script type="module" src="assets/js/main.js"></script>
 </head>
 <body>
@@ -47,7 +50,7 @@
   <div class="block" style="--om:0">
     <p>Данные для решений в&nbsp;автобизнесе. В&nbsp;2027&nbsp;году АБР запускает сайт с&nbsp;метапоиском, еженедельные рейтинги и&nbsp;квартальный печатный журнал</p>
     <div class="acts">
-      <a class="btn btn--light" href="#subscribe" data-goal="abr2027_hero_subscribe_click"><span class="btn__t">Подписаться на&nbsp;рассылку</span><span class="btn__a"><svg class="px" data-i="ne"></svg></span></a>
+      <a class="btn btn--light btn--still" href="#subscribe" data-sub="news" aria-haspopup="dialog" data-goal="abr2027_hero_subscribe_click"><span class="btn__t">Подписаться на&nbsp;рассылку</span><span class="btn__a"><svg class="px" data-i="plus"></svg></span></a>
       <a class="link" href="https://max.ru/id7714221689_biz" target="_blank" rel="noopener" data-goal="abr2027_max_click" data-place="hero">Перейти в&nbsp;MAX</a>
     </div>
   </div>
@@ -64,7 +67,8 @@
     <article class="card"><h3 class="plates"><span class="num"><i>3</i>MAX </span><span class="l2">и&nbsp;e-mail</span><i class="ic" aria-hidden="true"><svg class="px" data-i="mail"></svg></i></h3>
       <p class="block block--white">В&nbsp;MAX&nbsp;— ежедневная выжимка, ключевые цифры и&nbsp;новые рейтинги. В&nbsp;письме&nbsp;— главное за&nbsp;неделю, цифра недели и&nbsp;ссылки на&nbsp;исследования</p></article>
     <article class="card"><h3 class="plates"><span class="num"><i>4</i>Печатный </span><span class="l2">журнал</span><i class="ic" aria-hidden="true"><svg class="px" data-i="mag"></svg></i></h3>
-      <p class="block block--white">Раз в&nbsp;квартал&nbsp;— большой номер с&nbsp;экспертными комментариями, кейсами и&nbsp;выводами для бизнеса. Первый обновлённый номер запланирован на&nbsp;1&nbsp;марта 2027&nbsp;года</p></article>
+      <div class="block block--white"><p>Раз в&nbsp;квартал&nbsp;— большой номер с&nbsp;экспертными комментариями, кейсами и&nbsp;выводами для бизнеса. Первый обновлённый номер запланирован на&nbsp;1&nbsp;марта 2027&nbsp;года</p>
+        <div class="acts"><a class="btn btn--still" href="#subscribe" data-sub="magazine" aria-haspopup="dialog" data-goal="abr2027_magazine_open"><span class="btn__t">Оформить подписку</span><span class="btn__a"><svg class="px" data-i="plus"></svg></span></a></div></div></article>
   </div>
   <canvas class="edge" data-next="#121212" data-accent="#167af5" data-a="3" data-b="0"></canvas>
 </section>
@@ -195,16 +199,44 @@
     <p>Предложим формат под вашу задачу&nbsp;— от&nbsp;поддержки рейтинга или карты до&nbsp;интеграции в&nbsp;дайджест, вебинар или печатный выпуск</p>
     <div class="acts">
       <a class="btn btn--light" href="https://t.me/aausol" target="_blank" rel="noopener" data-goal="abr2027_partner_telegram_click"><span class="btn__t">Обсудить сотрудничество</span><span class="btn__a"><svg class="px" data-i="ne"></svg></span></a>
-      <a class="link" href="tel:+79122275237" data-goal="abr2027_partner_phone_click">+7&nbsp;912&nbsp;227&nbsp;5237</a>
+      <a class="link" href="tel:+79169903375" data-goal="abr2027_partner_phone_click">+7&nbsp;916&nbsp;990&nbsp;3375</a>
     </div>
   </div>
   <canvas class="edge" data-next="#121212" data-accent="#1d8dfb" data-a="3" data-b="0"></canvas>
 </section>
+  <!-- Окно подписки. Открывают кнопка на первом экране (рассылка) и кнопка под карточкой «Печатный журнал» (заявка на журнал приходит письмом в АБР). Тексты журнала — CONFIG.text.mag -->
+  <dialog class="pop pop--sub" id="sub-pop" aria-labelledby="p-h">
+    <div class="read"><span class="read__t" id="p-k">Рассылка</span><button type="button" data-close-sub>Закрыть<span><svg class="px" data-i="close"></svg></span></button></div>
+    <div class="sp" id="p-scroll" tabindex="-1"><div class="sp__in">
+        <h2 class="sp__h" id="p-h">Получайте главное от&nbsp;АБР</h2>
+        <p class="sp__l" id="p-lead">Оставьте <span class="nb">e-mail</span>, чтобы получать выжимку отраслевых новостей, цифру недели и&nbsp;новые рейтинги</p>
+        <form id="p-form" action="subscribe.php" method="post" novalidate>
+          <input type="hidden" name="kind" id="p-kind" value="news">
+          <div class="field" id="p-f-email">
+            <label for="p-email">Ваш e-mail</label>
+            <input id="p-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@company.ru" maxlength="254" required aria-describedby="p-email-hint">
+            <p class="hint" id="p-email-hint"></p>
+          </div>
+          <div class="agree" id="p-f-consent">
+            <label><input id="p-consent" name="consent" type="checkbox" value="1" required aria-describedby="p-consent-hint"><span>Согласен на&nbsp;обработку персональных данных по&nbsp;<a class="link" href="https://abreview.ru/conf_policy/" target="_blank" rel="noopener">политике конфиденциальности</a></span></label>
+            <p class="hint" id="p-consent-hint"></p>
+          </div>
+          <label class="hp" aria-hidden="true">Не заполняйте это поле <input name="website" tabindex="-1" autocomplete="off"></label>
+          <button class="btn" id="p-submit" type="submit"><span class="btn__t">Подписаться на&nbsp;рассылку</span><span class="btn__a"><svg class="px" data-i="ne"></svg></span></button>
+          <p class="formerr" id="p-form-error" role="alert" hidden></p>
+        </form>
+        <div class="done" id="p-done" role="status" tabindex="-1" hidden>
+          <svg class="px px--big" data-i="check"></svg>
+          <div><h3></h3><p></p><button class="link" type="button" id="p-again">Указать другой адрес</button></div>
+        </div>
+        <p class="tg"><a class="link" href="https://max.ru/id7714221689_biz" target="_blank" rel="noopener" data-goal="abr2027_max_click" data-place="popup">Перейти в&nbsp;MAX</a></p>
+    </div></div>
+  </dialog>
 </main>
 
 <footer class="foot">
   <div class="foot__g">
-    <div><h2>Редакция</h2>
+    <div><h2>Сотрудничество и&nbsp;партнёрство</h2>
       <a class="link" href="mailto:usoltsev@abreview.ru">usoltsev@abreview.ru</a><br>
       <a class="link" href="mailto:stulova@abreview.ru">stulova@abreview.ru</a></div>
     <div><h2>АБР</h2>
